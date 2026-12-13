@@ -1,4 +1,4 @@
-# Meal Companion v0.4.0
+# Meal Companion v0.5.0
 
 Ein regelbasierter Essensplaner für einen festen Gerichtepool. Lokaler Modus ohne Konto; optional privater gemeinsamer Haushalt über Firebase.
 
@@ -37,10 +37,19 @@ Vor dem Austausch unter Daten eine JSON-Sicherung exportieren. Die App verwendet
 
 Cloud-Änderungen werden transaktional mit Revisionsprüfung gespeichert und per Snapshot-Listener synchronisiert. Die ursprüngliche lokale Sammlung bleibt getrennt erhalten. Bei einem Konflikt oder Verbindungsfehler werden nicht gespeicherte Änderungen separat als JSON gesichert, statt den neueren Cloud-Stand zu überschreiben. Keine automatische Offline-Synchronisierung; aktive Cloud-Bearbeitung benötigt Internet. Pro Haushalt wird ein JSON-Dokument bis 200.000 Zeichen gespeichert. Die Regeln-Datei ist eine Vorlage, keine automatisch ausgerollte Firebase-Konfiguration. Firebase SDK wird über das offizielle CDN geladen.
 
+## Zutaten und Crouton-Import (v0.5.0)
+
+- Unter Gerichte → Crouton-Import eine komplette Crouton-ZIP-Sicherung (bis 150 MiB) oder einzelne .crumb-Dateien wählen. Die Dateien werden ausschließlich im Browser verarbeitet. Bilder, Rezeptschritte und andere Rezeptdaten werden nicht gespeichert.
+- Die Zuordnung erfolgt zu vorhandenen aktiven Gerichten. Namensvorschläge prüfen, bei Bedarf Rezept manuell wählen oder abwählen. Es werden keine neuen Gerichte angelegt. Bestehende Zutaten werden nur nach ausdrücklicher Bestätigung ersetzt. Rezepte ohne Zutaten werden nicht vorgeschlagen.
+- Der gespeicherte Crouton-Mengenfaktor wird als editierbarer Vorschlag übernommen; Faktor 1 übernimmt die ursprünglichen Mengen. Die Mengen müssen für einen gesamten Kochblock geprüft werden. Unbekannte Mengen bleiben leer, Einheiten bleiben erhalten. Keine automatische Umrechnung amerikanischer Volumenangaben.
+- Im Bearbeiten-Dialog lassen sich Zutaten, Mengen und Einheiten einzeln bearbeiten oder als mehrzeilige Liste einfügen. Beilagen bei kombinierten Gerichten ggf. manuell ergänzen.
+- Ausgewählte Zutaten werden gemeinsam mit dem restlichen Haushalt gespeichert/synchronisiert. Nicht ausgewählte Rezepte bleiben außerhalb des Haushalts. Bei Browsern ohne native deflate-raw-Unterstützung die ZIP-Datei entpacken und .crumb-Dateien auswählen.
+- Die Einkaufsliste und der Rezeptlinkimport sind noch nicht Bestandteil dieses Updates.
+
 ## Tests
 
 `node tests.cjs` prüft Dauerkorrektur, Reihenfolge, essensfreie Tage, Planabdeckung, Wochenübertrag, Tauschdauer, Migration, Einzelanwesenheit und die maximal erlaubte Pause. Es gibt keine externen Abhängigkeiten.
 
 ## Später
 
-Zutaten, Mengen, Einkaufsliste und explizite Markierung tatsächlich gekochter Gerichte.
+Einkaufslistenexport, Rezeptlinkimport und explizite Markierung tatsächlich gekochter Gerichte.
