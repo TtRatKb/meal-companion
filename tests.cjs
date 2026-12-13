@@ -26,3 +26,22 @@ g.weeks[w]=[b('Gyros',dateAdd(w,2),2)];reflow(g,allBlocks(g));check(allBlocks(g)
 g.weeks={};const plan=generate(g,w,[],()=>0.5);check(plan&&plan.every(b=>fits(g,b)),'generated plan respects gaps');const dates=plan.flatMap(b=>mealDates(g,b));check(Array.from({length:7},(_,i)=>dateAdd(w,i)).every(x=>noMeal(g,x)||dates.includes(x)),'covers shared days');check(!dates.includes(dateAdd(w,3))&&!dates.includes(dateAdd(w,5)),'no solo days');
 const migration=initial();delete migration.gapPolicy;migration.dishes=g.dishes;migration.dayStatus[dateAdd(w,3)]='self';migration.weeks[w]=[b('Gyros',dateAdd(w,2),2)];validate(migration);check(migration.gapPolicy===1&&fits(migration,allBlocks(migration)[0]),'legacy migration');
 console.log('All core checks passed');`,{assert,console});
+
+
+const ingredientCode=fs.readFileSync(__dirname+'/ingredients.js','utf8');
+vm.runInNewContext(ingredientCode+core+String.raw`
+const sample=parseCrumb({name:'Testgericht',defaultScale:1.5000000223517418,serves:4,ingredients:[{order:1,ingredient:{name:'Salz'}},{order:0,ingredient:{name:'Kartoffeln'},quantity:{quantityType:'GRAMS',amount:500}}],images:['ignored']});
+assert.equal(sample.ingredients[0].unit,'g');assert.equal(sample.ingredients[1].amount,null);assert.equal(sample.scale,1.5);
+assert.equal(matchRecipe('Testgericht + Beilage',[sample]),0);
+assert.equal(scaleIngredients(sample.ingredients,1.5)[0].amount,750);
+assert.equal(parseIngredientLines('1 1/2 EL Öl')[0].amount,1.5);
+const state=initial();state.dishes=[{id:'d',name:'Test',days:2,tags:[],ingredients:sample.ingredients}];validate(state);
+console.log('Ingredient checks passed');
+`,{assert,console});
+if(process.argv[2]){
+ const input=fs.readFileSync(process.argv[2]);
+ const archive=input.buffer.slice(input.byteOffset,input.byteOffset+input.byteLength);
+ vm.runInNewContext(ingredientCode+String.raw`
+ (async()=>{const entries=crumbZipEntries(archive);assert(entries.length>0);let count=0;for(const entry of entries){const recipe=await unpackCrumb(archive,entry);count+=recipe.ingredients.length;}console.log('ZIP recipes: '+entries.length+'; ingredients: '+count);})()
+ `,{assert,console,archive,TextDecoder,Blob,DecompressionStream}).catch(e=>{console.error(e);process.exitCode=1});
+}
