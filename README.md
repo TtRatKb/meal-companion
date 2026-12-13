@@ -1,4 +1,4 @@
-# Meal Companion v0.5.0
+# Meal Companion v0.6.0
 
 Ein regelbasierter Essensplaner für einen festen Gerichtepool. Lokaler Modus ohne Konto; optional privater gemeinsamer Haushalt über Firebase.
 
@@ -44,7 +44,17 @@ Cloud-Änderungen werden transaktional mit Revisionsprüfung gespeichert und per
 - Der gespeicherte Crouton-Mengenfaktor wird als editierbarer Vorschlag übernommen; Faktor 1 übernimmt die ursprünglichen Mengen. Die Mengen müssen für einen gesamten Kochblock geprüft werden. Unbekannte Mengen bleiben leer, Einheiten bleiben erhalten. Keine automatische Umrechnung amerikanischer Volumenangaben.
 - Im Bearbeiten-Dialog lassen sich Zutaten, Mengen und Einheiten einzeln bearbeiten oder als mehrzeilige Liste einfügen. Beilagen bei kombinierten Gerichten ggf. manuell ergänzen.
 - Ausgewählte Zutaten werden gemeinsam mit dem restlichen Haushalt gespeichert/synchronisiert. Nicht ausgewählte Rezepte bleiben außerhalb des Haushalts. Bei Browsern ohne native deflate-raw-Unterstützung die ZIP-Datei entpacken und .crumb-Dateien auswählen.
-- Die Einkaufsliste und der Rezeptlinkimport sind noch nicht Bestandteil dieses Updates.
+- Der direkte Rezeptlinkimport ist noch nicht verfügbar.
+
+## Einkaufslistenexport (v0.6.0)
+
+Im Wochenplan auf „Einkaufsliste exportieren“ klicken. Die Zutatenmengen gelten für einen gesamten Kochblock, nicht für einen einzelnen Esstag. Standardmäßig werden nur die Kochstarts der ausgewählten Woche berücksichtigt; Reste aus der Vorwoche können optional eingeschlossen werden.
+
+- Gleiche Zutatenbezeichnungen (Groß-/Kleinschreibung und Leerraum normalisiert) mit kompatiblen Einheiten werden addiert. Gramm/Kilogramm und Milliliter/Liter werden umgerechnet. Abweichende Bezeichnungen, inkompatible Einheiten und unbekannte Mengen bleiben getrennt. Es werden keine Mengen geschätzt.
+- Die Supermarktbereiche sind automatische Vorschläge, keine dauerhafte Zutatenklassifikation.
+- Gerichte ohne Zutaten werden als Warnung angezeigt. Einzelne Artikel können abgewählt, bearbeitet oder um weitere Einkaufszeilen ergänzt werden.
+- „Einkaufsliste kopieren“ erzeugt standardmäßig eine reine Textliste mit einem Artikel pro Zeile. In Apple Notizen einfügen, die Zeilen markieren und das Checklisten-Symbol wählen. Optional mit Bereichsüberschriften, per System-Teilen (falls unterstützt) oder als Textdatei exportieren.
+- Die temporären Exportänderungen werden weder gespeichert noch synchronisiert. Die vorhandenen Gerichte, Wochenpläne und Zutaten bleiben unverändert.
 
 ## Tests
 
@@ -52,4 +62,4 @@ Cloud-Änderungen werden transaktional mit Revisionsprüfung gespeichert und per
 
 ## Später
 
-Einkaufslistenexport, Rezeptlinkimport und explizite Markierung tatsächlich gekochter Gerichte.
+Rezeptlinkimport und explizite Markierung tatsächlich gekochter Gerichte.
