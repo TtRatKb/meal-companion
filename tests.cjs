@@ -45,3 +45,15 @@ if(process.argv[2]){
  (async()=>{const entries=crumbZipEntries(archive);assert(entries.length>0);let count=0;for(const entry of entries){const recipe=await unpackCrumb(archive,entry);count+=recipe.ingredients.length;}console.log('ZIP recipes: '+entries.length+'; ingredients: '+count);})()
  `,{assert,console,archive,TextDecoder,Blob,DecompressionStream}).catch(e=>{console.error(e);process.exitCode=1});
 }
+
+
+const shoppingCode=fs.readFileSync(__dirname+'/shopping.js','utf8');
+vm.runInNewContext(ingredientCode+core+shoppingCode+`
+const w='2026-12-14',s=initial(),d=(id,name,ingredients)=>({id,name,days:2,tags:[],ingredients});
+s.dishes=[d('a','A',[{name:'Kartoffeln',amount:500,unit:'g'},{name:'Salz',amount:null,unit:''}]),d('b','B',[{name:' kartoffeln ',amount:1,unit:'kg'},{name:'Salz',amount:null,unit:''},{name:'Kartoffeln',amount:2,unit:'Stück'}]),d('c','C',[]),d('d','D',[{name:'Reis',amount:200,unit:'g'}])];
+s.weeks[w]=[{id:'a',start:w,days:2},{id:'b',start:dateAdd(w,2),days:2},{id:'c',start:dateAdd(w,4),days:2}];s.weeks[dateAdd(w,-7)]=[{id:'d',start:dateAdd(w,-1),days:2}];
+const before=JSON.stringify(s),x=shoppingData(s,w);
+assert.equal(x.items.length,3);assert(x.items.some(r=>shopLine(r)==='1,5 kg Kartoffeln'));assert(x.items.some(r=>shopLine(r)==='2 Stück Kartoffeln'));assert.equal(x.missing.length,1);assert.equal(x.carry.length,1);assert(!x.items.some(r=>r.name==='Reis'));assert(shoppingData(s,w,true).items.some(r=>r.name==='Reis'));assert.equal(JSON.stringify(s),before);
+assert.equal(shoppingText([{line:'A',included:false,category:'Sonstiges'},{line:'B',included:true,category:'Sonstiges'}],false,'C'),'B\\nC');
+console.log('Shopping export checks passed');
+`,{assert,console});
